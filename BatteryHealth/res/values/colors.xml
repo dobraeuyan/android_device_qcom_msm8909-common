@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="illust_halo">#E8F0FE</color>
+    <color name="illust_device_bezel">#DADCE0</color>
+    <color name="illust_device_inner">#F1F3F4</color>
+    <color name="illust_device_screen">#FFFFFF</color>
+    <color name="illust_skeleton">#E8EAED</color>
+    <color name="illust_skeleton_strong">#BDC1C6</color>
+    <color name="illust_pill">#4285F4</color>
+    <color name="illust_health_good">#34A853</color>
+    <color name="illust_health_good_soft">#CEEAD6</color>
+    <color name="illust_health_fair">#F9AB00</color>
+    <color name="illust_health_fair_soft">#FEEFC3</color>
+    <color name="illust_health_poor">#EA4335</color>
+    <color name="illust_health_poor_soft">#FAD2CF</color>
+    <color name="illust_play_bg">#FFFFFF</color>
+</resources>

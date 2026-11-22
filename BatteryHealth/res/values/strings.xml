@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_health_title">Battery health</string>
+    <string name="battery_health_illustration_desc">Battery health illustration</string>
+    <string name="battery_health_status_title">Battery condition</string>
+    <string name="battery_capacity_full_title">Current capacity</string>
+    <string name="battery_capacity_design_title">Design capacity</string>
+    <string name="battery_cycle_count_title">Charge cycles</string>
+    <string name="battery_gauge_health_title">Hardware status</string>
+    <string name="battery_health_footer">Values are reported directly by the hardware fuel gauge. Maximum battery capacity naturally decreases over time with use and charge cycles.</string>
+    <string name="battery_health_unavailable">Unavailable</string>
+    <string name="battery_health_condition_optimal">Optimal</string>
+    <string name="battery_health_condition_good">Good</string>
+    <string name="battery_health_condition_fair">Fair</string>
+    <string name="battery_health_condition_degraded">Degraded</string>
+    <string name="battery_health_status_format">%1$s (%2$d%%)</string>
+    <string name="battery_health_mah_format">%1$s mAh</string>
+    <string name="battery_health_summary_percent_only">%1$d%%</string>
+    <plurals name="battery_health_summary_with_cycles">
+        <item quantity="one">%1$d%% · %2$d cycle</item>
+        <item quantity="other">%1$d%% · %2$d cycles</item>
+    </plurals>
+    <string name="battery_gauge_good">Good</string>
+    <string name="battery_gauge_overheat">Overheat</string>
+    <string name="battery_gauge_cold">Cold</string>
+    <string name="battery_gauge_dead">Dead</string>
+    <string name="battery_gauge_over_voltage">Over voltage</string>
+    <string name="battery_gauge_failure">Failure</string>
+    <string name="battery_gauge_unknown">Unknown</string>
+</resources>

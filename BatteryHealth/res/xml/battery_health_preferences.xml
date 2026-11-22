@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android"
+    android:key="battery_health_screen"
+    android:title="@string/battery_health_title">
+
+    <org.lineageos.batteryhealth.IllustrationPreference
+        android:key="battery_health_illustration"
+        android:selectable="false" />
+
+    <Preference
+        android:key="battery_health_status"
+        android:selectable="false"
+        android:title="@string/battery_health_status_title" />
+
+    <Preference
+        android:key="battery_capacity_full"
+        android:selectable="false"
+        android:title="@string/battery_capacity_full_title" />
+
+    <Preference
+        android:key="battery_capacity_design"
+        android:selectable="false"
+        android:title="@string/battery_capacity_design_title" />
+
+    <Preference
+        android:key="battery_cycle_count"
+        android:selectable="false"
+        android:title="@string/battery_cycle_count_title" />
+
+    <Preference
+        android:key="battery_gauge_health"
+        android:selectable="false"
+        android:title="@string/battery_gauge_health_title" />
+
+    <Preference
+        android:key="battery_health_footer"
+        android:layout="@layout/battery_health_footer"
+        android:selectable="false"
+        android:title="@string/battery_health_footer" />
+
+</PreferenceScreen>

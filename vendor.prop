@@ -11,6 +11,7 @@ debug.renderengine.backend=gles
 vendor.vidc.disable.split.mode=1
 ro.hardware.egl=adreno
 ro.opengles.version=196608
+ro.graphics.memory=low
 
 drm.service.enabled=true
 

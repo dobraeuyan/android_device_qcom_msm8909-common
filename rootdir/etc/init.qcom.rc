@@ -104,6 +104,7 @@ on boot
     write /proc/sys/net/ipv4/tcp_slow_start_after_idle 0
     write /proc/sys/net/ipv4/tcp_timestamps 1
     write /proc/sys/net/ipv4/tcp_no_metrics_save 1
+    write /proc/sys/net/ipv4/tcp_retries2 6
     write /proc/sys/net/core/netdev_max_backlog 2048
     write /proc/sys/net/ipv4/tcp_rmem "262144 1048576 4194304"
     write /proc/sys/net/ipv4/tcp_wmem "262144 1048576 4194304"

@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="org.lineageos.batteryhealth"
+    android:sharedUserId="android.uid.system">
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/battery_health_title"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.BatteryHealth">
+
+        <activity
+            android:name=".BatteryHealthActivity"
+            android:exported="true"
+            android:label="@string/battery_health_title"
+            android:theme="@style/Theme.BatteryHealth">
+            <intent-filter>
+                <action android:name="com.android.settings.action.IA_SETTINGS" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="com.android.settings.category"
+                android:value="com.android.settings.category.ia.battery" />
+            <meta-data
+                android:name="com.android.settings.keyhint"
+                android:value="battery_health" />
+            <meta-data
+                android:name="com.android.settings.order"
+                android:value="7" />
+            <meta-data
+                android:name="com.android.settings.summary_uri"
+                android:value="content://org.lineageos.batteryhealth.summary/summary" />
+        </activity>
+
+        <provider
+            android:name=".BatteryHealthSummaryProvider"
+            android:authorities="org.lineageos.batteryhealth.summary"
+            android:exported="true" />
+
+    </application>
+
+</manifest>

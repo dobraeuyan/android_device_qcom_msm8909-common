@@ -74,11 +74,6 @@ for dir in /sys/class/devfreq/*qcom,cpubw*; do
     write $dir/bw_hwmon/bw_step 60
     write $dir/bw_hwmon/guard_band_mbps 30
 done
-for dir in /sys/class/devfreq/*qcom,gpubw*; do
-    write $dir/bw_hwmon/io_percent 40
-    write $dir/bw_hwmon/bw_step 60
-    write $dir/bw_hwmon/guard_band_mbps 30
-done
 
 write /sys/module/lowmemorykiller/parameters/enable_lmk 1
 write /sys/module/lowmemorykiller/parameters/enable_adaptive_lmk 1

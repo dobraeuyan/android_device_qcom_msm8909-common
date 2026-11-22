@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="battery_health_title">Salud de la batería</string>
+    <string name="battery_health_illustration_desc">Ilustración de salud de la batería</string>
+    <string name="battery_health_status_title">Estado de la batería</string>
+    <string name="battery_capacity_full_title">Capacidad actual</string>
+    <string name="battery_capacity_design_title">Capacidad de diseño</string>
+    <string name="battery_cycle_count_title">Ciclos de carga</string>
+    <string name="battery_gauge_health_title">Estado del hardware</string>
+    <string name="battery_health_footer">Los valores proceden directamente del medidor de carga de hardware. La capacidad máxima de la batería disminuye de forma natural con el uso y los ciclos de carga.</string>
+    <string name="battery_health_unavailable">No disponible</string>
+    <string name="battery_health_condition_optimal">Óptima</string>
+    <string name="battery_health_condition_good">Buena</string>
+    <string name="battery_health_condition_fair">Aceptable</string>
+    <string name="battery_health_condition_degraded">Degradada</string>
+    <string name="battery_health_status_format">%1$s (%2$d %%)</string>
+    <string name="battery_health_mah_format">%1$s mAh</string>
+    <string name="battery_health_summary_percent_only">%1$d %%</string>
+    <plurals name="battery_health_summary_with_cycles">
+        <item quantity="one">%1$d %% · %2$d ciclo</item>
+        <item quantity="other">%1$d %% · %2$d ciclos</item>
+    </plurals>
+    <string name="battery_gauge_good">Buena</string>
+    <string name="battery_gauge_overheat">Sobrecalentamiento</string>
+    <string name="battery_gauge_cold">Fría</string>
+    <string name="battery_gauge_dead">Agotada</string>
+    <string name="battery_gauge_over_voltage">Sobretensión</string>
+    <string name="battery_gauge_failure">Fallo</string>
+    <string name="battery_gauge_unknown">Desconocido</string>
+</resources>
