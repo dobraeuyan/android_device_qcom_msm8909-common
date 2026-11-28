@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <integer name="config_key_preview_show_up_duration">0</integer>
+    <integer name="config_key_preview_dismiss_duration">0</integer>
+    <integer name="config_more_keys_keyboard_fadeout_anim_time">0</integer>
+</resources>
