@@ -20,12 +20,18 @@ ro.frp.pst=/dev/block/by-name/config
 ro.product.first_api_level=27
 
 ro.config.low_ram=false
+ro.lmk.medium=700
+ro.lmk.critical=100
 ro.lmk.critical_upgrade=true
-ro.lmk.upgrade_pressure=65
+ro.lmk.upgrade_pressure=45
 ro.lmk.downgrade_pressure=85
+ro.lmk.swap_free_low_percentage=15
 ro.lmk.kill_timeout_ms=100
 ro.lmk.kill_heaviest_task=true
 dalvik.vm.dex2oat-Xmx=256m
+dalvik.vm.dex2oat-threads=2
+dalvik.vm.dex2oat-cpu-set=0,1
+dalvik.vm.boot-dex2oat-threads=4
 
 qemu.hw.mainkeys=0
 

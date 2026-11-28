@@ -46,7 +46,7 @@ on fs
     write /sys/block/mmcblk0/queue/read_ahead_kb 2048
 
     mount_all /vendor/etc/fstab.qcom
-    write /proc/sys/vm/swappiness 100
+    write /proc/sys/vm/swappiness 80
 
     chown root system /sys/class/power_supply/bms/current_now
     chown root system /sys/class/power_supply/bms/voltage_ocv
@@ -465,6 +465,14 @@ on property:sys.boot_completed=1
     write /sys/block/dm-0/queue/read_ahead_kb 128
     write /sys/block/dm-1/queue/read_ahead_kb 128
     write /sys/block/mmcblk0/queue/read_ahead_kb 256
+    write /sys/block/mmcblk0/queue/scheduler deadline
+    write /sys/block/mmcblk0/queue/nr_requests 32
+    write /sys/block/mmcblk0/queue/iosched/read_expire 30
+    write /sys/block/mmcblk0/queue/iosched/write_expire 500
+    write /sys/block/mmcblk0/queue/iosched/fifo_batch 2
+    write /sys/block/mmcblk0/queue/iosched/writes_starved 2
+    write /proc/sys/vm/dirty_background_bytes 4194304
+    write /proc/sys/vm/dirty_bytes 16777216
     write /dev/stune/top-app/schedtune.boost 10
     write /dev/stune/foreground/schedtune.boost 0
     write /dev/stune/schedtune.boost 0

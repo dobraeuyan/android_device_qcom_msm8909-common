@@ -11,9 +11,9 @@ set -- `grep MemTotal /proc/meminfo`
 mem_kb=$2
 
 if [ "$mem_kb" -le 1310720 ]; then
-    zram_pct=60 swappiness=100
+    zram_pct=60 swappiness=80
 elif [ "$mem_kb" -le 1835008 ]; then
-    zram_pct=45 swappiness=90
+    zram_pct=45 swappiness=80
 else
     zram_pct=35 swappiness=80
 fi
@@ -45,7 +45,7 @@ for sched_dir in /sys/devices/system/cpu/cpufreq/schedutil \
                  /sys/devices/system/cpu/cpufreq/policy*/schedutil; do
     [ -d "$sched_dir" ] || continue
     write $sched_dir/up_rate_limit_us 0
-    write $sched_dir/down_rate_limit_us 20000
+    write $sched_dir/down_rate_limit_us 40000
     write $sched_dir/hispeed_load $hispeed_load
     write $sched_dir/hispeed_freq $hispeed_freq
     write $sched_dir/pl 1
@@ -73,6 +73,10 @@ for dir in /sys/class/devfreq/*qcom,cpubw*; do
     write $dir/governor "bw_hwmon"
     write $dir/bw_hwmon/bw_step 60
     write $dir/bw_hwmon/guard_band_mbps 30
+    write $dir/bw_hwmon/hist_memory 4
+    write $dir/bw_hwmon/hyst_length 4
+    write $dir/bw_hwmon/hyst_trigger_count 3
+    write $dir/bw_hwmon/up_scale 100
 done
 
 if [ -d /sys/module/lowmemorykiller/parameters ]; then
@@ -108,7 +112,7 @@ fi
 write /sys/block/zram0/mem_limit "$((mem_kb * 28 / 100 * 1024))"
 
 write /proc/sys/vm/swappiness $swappiness
-write /proc/sys/vm/watermark_scale_factor 25
+write /proc/sys/vm/watermark_scale_factor 50
 
 write /proc/sys/vm/vfs_cache_pressure 80
 write /proc/sys/vm/dirty_expire_centisecs 1500
