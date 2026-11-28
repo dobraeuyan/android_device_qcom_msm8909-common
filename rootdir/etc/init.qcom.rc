@@ -66,12 +66,6 @@ on fs && property:ro.vendor.vm_bms.enabled=1
 on init
     mkdir /mnt/per 0771 root system
 
-    mkdir /sys/fs/cgroup/memory/bg 0750 root system
-    write /sys/fs/cgroup/memory/bg/memory.swappiness 140
-    write /sys/fs/cgroup/memory/bg/memory.move_charge_at_immigrate 1
-    chown root system /sys/fs/cgroup/memory/bg/tasks
-    chmod 0660 /sys/fs/cgroup/memory/bg/tasks
-
     write /sys/module/qpnp_rtc/parameters/poweron_alarm 1
 
 on post-fs
@@ -474,6 +468,11 @@ on property:sys.boot_completed=1
     write /dev/stune/top-app/schedtune.boost 10
     write /dev/stune/foreground/schedtune.boost 0
     write /dev/stune/schedtune.boost 0
+    write /dev/cpuset/foreground/cpus 0-3
+    write /dev/cpuset/top-app/cpus 0-3
+    write /dev/cpuset/background/cpus 0
+    write /dev/cpuset/system-background/cpus 0-1
+    write /dev/cpuset/restricted/cpus 0-1
     write /sys/devices/system/cpu/cpufreq/policy0/scaling_min_freq 200000
     chown media audio /sys/kernel/wdsp0/boot
     chown media audio /sys/kernel/wcd_cpe0/fw_name

@@ -75,24 +75,26 @@ for dir in /sys/class/devfreq/*qcom,cpubw*; do
     write $dir/bw_hwmon/guard_band_mbps 30
 done
 
-write /sys/module/lowmemorykiller/parameters/enable_lmk 1
-write /sys/module/lowmemorykiller/parameters/enable_adaptive_lmk 1
-write /sys/module/lowmemorykiller/parameters/oom_reaper 1
+if [ -d /sys/module/lowmemorykiller/parameters ]; then
+    write /sys/module/lowmemorykiller/parameters/enable_lmk 1
+    write /sys/module/lowmemorykiller/parameters/enable_adaptive_lmk 1
+    write /sys/module/lowmemorykiller/parameters/oom_reaper 1
 
-if [ "$mem_kb" -le 1310720 ]; then
-    minfree_now=`cat /sys/module/lowmemorykiller/parameters/minfree`
-    write /sys/module/lowmemorykiller/parameters/minfree "3072,5120,8192,${minfree_now#*,*,*,}"
+    if [ "$mem_kb" -le 1310720 ]; then
+        minfree_now=`cat /sys/module/lowmemorykiller/parameters/minfree`
+        write /sys/module/lowmemorykiller/parameters/minfree "3072,5120,8192,${minfree_now#*,*,*,}"
+    fi
+
+    adj_series=`cat /sys/module/lowmemorykiller/parameters/adj`
+    adj_1="${adj_series#*,}"
+    almk_adj="${adj_1%%,*}"
+    almk_adj=$(((almk_adj * 6) + 6))
+    write /sys/module/lowmemorykiller/parameters/adj_max_shift $almk_adj
+
+    write /sys/module/lowmemorykiller/parameters/vmpressure_file_min $((mem_kb / 4 * 22 / 100))
+
+    write /sys/module/vmpressure/parameters/allocstall_threshold 0
 fi
-
-adj_series=`cat /sys/module/lowmemorykiller/parameters/adj`
-adj_1="${adj_series#*,}"
-almk_adj="${adj_1%%,*}"
-almk_adj=$(((almk_adj * 6) + 6))
-write /sys/module/lowmemorykiller/parameters/adj_max_shift $almk_adj
-
-write /sys/module/lowmemorykiller/parameters/vmpressure_file_min $((mem_kb / 4 * 22 / 100))
-
-write /sys/module/vmpressure/parameters/allocstall_threshold 0
 
 if [ "$(grep -c zram /proc/swaps)" -eq 0 ]; then
     if grep -q lz4 /sys/block/zram0/comp_algorithm 2>/dev/null; then

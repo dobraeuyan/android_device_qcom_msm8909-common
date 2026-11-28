@@ -21,7 +21,10 @@ ro.product.first_api_level=27
 
 ro.config.low_ram=false
 ro.lmk.critical_upgrade=true
-ro.lmk.upgrade_pressure=40
+ro.lmk.upgrade_pressure=65
+ro.lmk.downgrade_pressure=85
+ro.lmk.kill_timeout_ms=100
+ro.lmk.kill_heaviest_task=true
 dalvik.vm.dex2oat-Xmx=256m
 
 qemu.hw.mainkeys=0
