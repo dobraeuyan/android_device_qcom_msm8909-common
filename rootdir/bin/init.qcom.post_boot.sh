@@ -32,11 +32,11 @@ done
 
 write /sys/module/msm_thermal/core_control/enabled 1
 
-hispeed_load=65
+hispeed_load=50
 max_freq=`cat /sys/devices/system/cpu/cpufreq/policy0/cpuinfo_max_freq`
 
 hispeed_freq=$max_freq
-freq_floor=$((max_freq * hispeed_load / 100))
+freq_floor=$((max_freq * 80 / 100))
 for f in `cat /sys/devices/system/cpu/cpufreq/policy0/scaling_available_frequencies`; do
     [ "$f" -ge "$freq_floor" ] && [ "$f" -lt "$hispeed_freq" ] && hispeed_freq=$f
 done
@@ -45,11 +45,13 @@ for sched_dir in /sys/devices/system/cpu/cpufreq/schedutil \
                  /sys/devices/system/cpu/cpufreq/policy*/schedutil; do
     [ -d "$sched_dir" ] || continue
     write $sched_dir/up_rate_limit_us 0
-    write $sched_dir/down_rate_limit_us 40000
+    write $sched_dir/down_rate_limit_us 60000
     write $sched_dir/hispeed_load $hispeed_load
     write $sched_dir/hispeed_freq $hispeed_freq
     write $sched_dir/pl 1
 done
+
+write /sys/class/mmc_host/mmc0/clk_scaling/enable 0
 
 write /dev/stune/top-app/schedtune.prefer_idle 1
 write /dev/stune/top-app/schedtune.boost 10
