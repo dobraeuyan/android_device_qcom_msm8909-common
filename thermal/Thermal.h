@@ -1,7 +1,10 @@
 #ifndef ANDROID_HARDWARE_THERMAL_V2_0_MSM8909_THERMAL_H
 #define ANDROID_HARDWARE_THERMAL_V2_0_MSM8909_THERMAL_H
 
+#include <array>
+#include <condition_variable>
 #include <mutex>
+#include <string>
 #include <vector>
 
 #include <android/hardware/thermal/2.0/IThermal.h>
@@ -40,6 +43,17 @@ struct CallbackSetting {
     TemperatureType type;
 };
 
+struct ZoneInfo {
+    std::string temp_path;
+    std::string name;
+    TemperatureType type;
+    std::array<float, 7> hot;
+    std::array<float, 7> cold;
+    float vr;
+    float lowest_hot;
+    bool has_trips;
+};
+
 class Thermal : public IThermal {
   public:
     Thermal();
@@ -64,14 +78,16 @@ class Thermal : public IThermal {
   private:
     void pollCallbacks();
 
+    std::vector<ZoneInfo> zones_;
     std::mutex thermal_callback_mutex_;
+    std::condition_variable thermal_callback_cv_;
     std::vector<CallbackSetting> callbacks_;
 };
 
-}  // namespace implementation
-}  // namespace V2_0
-}  // namespace thermal
-}  // namespace hardware
-}  // namespace android
+}
+}
+}
+}
+}
 
-#endif  // ANDROID_HARDWARE_THERMAL_V2_0_MSM8909_THERMAL_H
+#endif

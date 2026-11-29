@@ -9,10 +9,11 @@
 #include <cstdlib>
 #include <cstring>
 #include <dirent.h>
+#include <fcntl.h>
 #include <fstream>
-#include <map>
 #include <string>
 #include <thread>
+#include <unistd.h>
 #include <utility>
 #include <vector>
 
@@ -37,16 +38,9 @@ namespace {
 constexpr char kThermalRoot[] = "/sys/devices/virtual/thermal";
 constexpr size_t kSeverityCount = 7;
 constexpr int kMaxTrips = 10;
-
-struct Zone {
-    std::string name;
-    TemperatureType type;
-    float temp;
-    std::array<float, kSeverityCount> hot;
-    std::array<float, kSeverityCount> cold;
-    float vr;
-    ThrottlingSeverity severity;
-};
+constexpr int kPollIntervalCoolSec = 3;
+constexpr int kPollIntervalWarmSec = 1;
+constexpr float kWarmMarginC = 10.0f;
 
 std::string trim(const std::string& value) {
     const size_t start = value.find_first_not_of(" \t\r\n");
@@ -68,13 +62,20 @@ bool readFile(const std::string& path, std::string* value) {
 }
 
 bool readInt(const std::string& path, int* value) {
-    std::string text;
-    if (!readFile(path, &text)) {
+    const int fd = TEMP_FAILURE_RETRY(open(path.c_str(), O_RDONLY | O_CLOEXEC));
+    if (fd < 0) {
         return false;
     }
+    char buf[64];
+    const ssize_t n = TEMP_FAILURE_RETRY(read(fd, buf, sizeof(buf) - 1));
+    close(fd);
+    if (n <= 0) {
+        return false;
+    }
+    buf[n] = '\0';
     char* end = nullptr;
-    const long parsed = std::strtol(text.c_str(), &end, 10);
-    if (end == text.c_str()) {
+    const long parsed = std::strtol(buf, &end, 10);
+    if (end == buf) {
         return false;
     }
     *value = static_cast<int>(parsed);
@@ -82,13 +83,20 @@ bool readInt(const std::string& path, int* value) {
 }
 
 bool readUint64(const std::string& path, uint64_t* value) {
-    std::string text;
-    if (!readFile(path, &text)) {
+    const int fd = TEMP_FAILURE_RETRY(open(path.c_str(), O_RDONLY | O_CLOEXEC));
+    if (fd < 0) {
         return false;
     }
+    char buf[64];
+    const ssize_t n = TEMP_FAILURE_RETRY(read(fd, buf, sizeof(buf) - 1));
+    close(fd);
+    if (n <= 0) {
+        return false;
+    }
+    buf[n] = '\0';
     char* end = nullptr;
-    const unsigned long long parsed = std::strtoull(text.c_str(), &end, 10);
-    if (end == text.c_str()) {
+    const unsigned long long parsed = std::strtoull(buf, &end, 10);
+    if (end == buf) {
         return false;
     }
     *value = static_cast<uint64_t>(parsed);
@@ -163,18 +171,37 @@ CoolingType mapCoolingType(const std::string& name) {
     return CoolingType::COMPONENT;
 }
 
-ThrottlingSeverity severityFor(const Zone& zone) {
+float lowestHot(const ZoneInfo& zone) {
+    for (size_t i = static_cast<size_t>(ThrottlingSeverity::LIGHT); i < kSeverityCount; ++i) {
+        if (!std::isnan(zone.hot[i])) {
+            return zone.hot[i];
+        }
+    }
+    return NAN;
+}
+
+float highestHot(const ZoneInfo& zone) {
+    for (int i = static_cast<int>(kSeverityCount) - 1;
+         i >= static_cast<int>(ThrottlingSeverity::LIGHT); --i) {
+        if (!std::isnan(zone.hot[i])) {
+            return zone.hot[i];
+        }
+    }
+    return NAN;
+}
+
+ThrottlingSeverity severityFor(const ZoneInfo& zone, float temp) {
     for (int severity = static_cast<int>(ThrottlingSeverity::SHUTDOWN);
          severity >= static_cast<int>(ThrottlingSeverity::LIGHT); --severity) {
-        if (!std::isnan(zone.hot[severity]) && zone.temp >= zone.hot[severity]) {
+        if (!std::isnan(zone.hot[severity]) && temp >= zone.hot[severity]) {
             return static_cast<ThrottlingSeverity>(severity);
         }
     }
     return ThrottlingSeverity::NONE;
 }
 
-std::vector<Zone> readZones() {
-    std::vector<Zone> zones;
+std::vector<ZoneInfo> discoverZones() {
+    std::vector<ZoneInfo> zones;
     for (const auto& entry : listEntries(kThermalRoot, "thermal_zone")) {
         const std::string base = std::string(kThermalRoot) + "/" + entry;
         std::string name;
@@ -191,10 +218,10 @@ std::vector<Zone> readZones() {
             continue;
         }
 
-        Zone zone;
+        ZoneInfo zone;
+        zone.temp_path = base + "/temp";
         zone.name = name;
         zone.type = mapType(name);
-        zone.temp = static_cast<float>(temp) / 1000.0f;
         zone.hot.fill(NAN);
         zone.cold.fill(NAN);
         zone.vr = NAN;
@@ -232,7 +259,8 @@ std::vector<Zone> readZones() {
             zone.hot[severity] = static_cast<float>(trip.first) / 1000.0f;
         }
 
-        zone.severity = severityFor(zone);
+        zone.lowest_hot = lowestHot(zone);
+        zone.has_trips = !std::isnan(zone.lowest_hot);
         zones.push_back(std::move(zone));
     }
     return zones;
@@ -257,16 +285,16 @@ std::vector<CoolingDevice_2_0> readCoolingDevices() {
     return devices;
 }
 
-Temperature_2_0 toTemperature(const Zone& zone) {
+Temperature_2_0 toTemperature(const ZoneInfo& zone, float temp, ThrottlingSeverity severity) {
     Temperature_2_0 temperature;
     temperature.type = zone.type;
     temperature.name = zone.name;
-    temperature.value = zone.temp;
-    temperature.throttlingStatus = zone.severity;
+    temperature.value = temp;
+    temperature.throttlingStatus = severity;
     return temperature;
 }
 
-TemperatureThreshold toThreshold(const Zone& zone) {
+TemperatureThreshold toThreshold(const ZoneInfo& zone) {
     TemperatureThreshold threshold;
     threshold.type = zone.type;
     threshold.name = zone.name;
@@ -276,25 +304,6 @@ TemperatureThreshold toThreshold(const Zone& zone) {
     }
     threshold.vrThrottlingThreshold = zone.vr;
     return threshold;
-}
-
-float lowestHot(const Zone& zone) {
-    for (size_t i = static_cast<size_t>(ThrottlingSeverity::LIGHT); i < kSeverityCount; ++i) {
-        if (!std::isnan(zone.hot[i])) {
-            return zone.hot[i];
-        }
-    }
-    return NAN;
-}
-
-float highestHot(const Zone& zone) {
-    for (int i = static_cast<int>(kSeverityCount) - 1;
-         i >= static_cast<int>(ThrottlingSeverity::LIGHT); --i) {
-        if (!std::isnan(zone.hot[i])) {
-            return zone.hot[i];
-        }
-    }
-    return NAN;
 }
 
 V1_0TemperatureType toV1Type(TemperatureType type) {
@@ -312,12 +321,12 @@ V1_0TemperatureType toV1Type(TemperatureType type) {
     }
 }
 
-Temperature_1_0 toV1Temperature(const Zone& zone) {
+Temperature_1_0 toV1Temperature(const ZoneInfo& zone, float temp) {
     Temperature_1_0 temperature;
     temperature.type = toV1Type(zone.type);
     temperature.name = zone.name;
-    temperature.currentValue = zone.temp;
-    temperature.throttlingThreshold = lowestHot(zone);
+    temperature.currentValue = temp;
+    temperature.throttlingThreshold = zone.lowest_hot;
     const float shutdown =
             zone.hot[static_cast<size_t>(ThrottlingSeverity::SHUTDOWN)];
     temperature.shutdownThreshold = std::isnan(shutdown) ? highestHot(zone) : shutdown;
@@ -325,9 +334,9 @@ Temperature_1_0 toV1Temperature(const Zone& zone) {
     return temperature;
 }
 
-}  // namespace
+}
 
-Thermal::Thermal() {
+Thermal::Thermal() : zones_(discoverZones()) {
     std::thread([this] { pollCallbacks(); }).detach();
 }
 
@@ -336,8 +345,12 @@ Return<void> Thermal::getTemperatures(getTemperatures_cb _hidl_cb) {
     status.code = ThermalStatusCode::SUCCESS;
 
     std::vector<Temperature_1_0> temperatures;
-    for (const auto& zone : readZones()) {
-        temperatures.push_back(toV1Temperature(zone));
+    for (const auto& zone : zones_) {
+        int raw = 0;
+        if (!readInt(zone.temp_path, &raw)) {
+            continue;
+        }
+        temperatures.push_back(toV1Temperature(zone, static_cast<float>(raw) / 1000.0f));
     }
 
     _hidl_cb(status, temperatures);
@@ -366,11 +379,16 @@ Return<void> Thermal::getCurrentTemperatures(bool filterType, TemperatureType ty
     status.code = ThermalStatusCode::SUCCESS;
 
     std::vector<Temperature_2_0> temperatures;
-    for (const auto& zone : readZones()) {
+    for (const auto& zone : zones_) {
         if (filterType && zone.type != type) {
             continue;
         }
-        temperatures.push_back(toTemperature(zone));
+        int raw = 0;
+        if (!readInt(zone.temp_path, &raw)) {
+            continue;
+        }
+        const float temp = static_cast<float>(raw) / 1000.0f;
+        temperatures.push_back(toTemperature(zone, temp, severityFor(zone, temp)));
     }
 
     _hidl_cb(status, temperatures);
@@ -383,7 +401,7 @@ Return<void> Thermal::getTemperatureThresholds(bool filterType, TemperatureType 
     status.code = ThermalStatusCode::SUCCESS;
 
     std::vector<TemperatureThreshold> thresholds;
-    for (const auto& zone : readZones()) {
+    for (const auto& zone : zones_) {
         if (filterType && zone.type != type) {
             continue;
         }
@@ -424,17 +442,24 @@ Return<void> Thermal::registerThermalChangedCallback(
     }
 
     status.code = ThermalStatusCode::SUCCESS;
-    std::lock_guard<std::mutex> lock(thermal_callback_mutex_);
-    if (std::any_of(callbacks_.begin(), callbacks_.end(), [&](const CallbackSetting& setting) {
-            return interfacesEqual(setting.callback, callback);
-        })) {
-        status.code = ThermalStatusCode::FAILURE;
-        status.debugMessage = "Callback already registered";
-        LOG(ERROR) << status.debugMessage;
-    } else {
-        callbacks_.emplace_back(callback, filterType, type);
-        LOG(INFO) << "Thermal callback registered, filterType: " << filterType
-                  << " type: " << ::android::hardware::thermal::V2_0::toString(type);
+    bool notify = false;
+    {
+        std::lock_guard<std::mutex> lock(thermal_callback_mutex_);
+        if (std::any_of(callbacks_.begin(), callbacks_.end(), [&](const CallbackSetting& setting) {
+                return interfacesEqual(setting.callback, callback);
+            })) {
+            status.code = ThermalStatusCode::FAILURE;
+            status.debugMessage = "Callback already registered";
+            LOG(ERROR) << status.debugMessage;
+        } else {
+            notify = callbacks_.empty();
+            callbacks_.emplace_back(callback, filterType, type);
+            LOG(INFO) << "Thermal callback registered, filterType: " << filterType
+                      << " type: " << ::android::hardware::thermal::V2_0::toString(type);
+        }
+    }
+    if (notify) {
+        thermal_callback_cv_.notify_one();
     }
 
     _hidl_cb(status);
@@ -455,6 +480,7 @@ Return<void> Thermal::unregisterThermalChangedCallback(
 
     status.code = ThermalStatusCode::SUCCESS;
     bool removed = false;
+    bool empty = false;
     {
         std::lock_guard<std::mutex> lock(thermal_callback_mutex_);
         callbacks_.erase(
@@ -467,6 +493,10 @@ Return<void> Thermal::unregisterThermalChangedCallback(
                                    return false;
                                }),
                 callbacks_.end());
+        empty = callbacks_.empty();
+    }
+    if (removed && empty) {
+        thermal_callback_cv_.notify_one();
     }
 
     if (!removed) {
@@ -480,31 +510,42 @@ Return<void> Thermal::unregisterThermalChangedCallback(
 }
 
 void Thermal::pollCallbacks() {
-    std::map<std::string, ThrottlingSeverity> last;
-    for (const auto& zone : readZones()) {
-        last[zone.name] = zone.severity;
-    }
+    std::vector<ThrottlingSeverity> last(zones_.size(), ThrottlingSeverity::NONE);
+    bool initialized = false;
 
     while (true) {
-        std::this_thread::sleep_for(std::chrono::seconds(1));
+        std::vector<CallbackSetting> callbacks;
+        {
+            std::unique_lock<std::mutex> lock(thermal_callback_mutex_);
+            thermal_callback_cv_.wait(lock, [this] { return !callbacks_.empty(); });
+            callbacks = callbacks_;
+        }
 
-        for (const auto& zone : readZones()) {
-            auto it = last.find(zone.name);
-            if (it == last.end()) {
-                last[zone.name] = zone.severity;
+        bool warm = false;
+        for (size_t i = 0; i < zones_.size(); ++i) {
+            const ZoneInfo& zone = zones_[i];
+            if (!zone.has_trips) {
                 continue;
             }
-            if (it->second == zone.severity) {
+            int raw = 0;
+            if (!readInt(zone.temp_path, &raw)) {
                 continue;
             }
-            it->second = zone.severity;
-
-            const Temperature_2_0 temperature = toTemperature(zone);
-            std::vector<CallbackSetting> callbacks;
-            {
-                std::lock_guard<std::mutex> lock(thermal_callback_mutex_);
-                callbacks = callbacks_;
+            const float temp = static_cast<float>(raw) / 1000.0f;
+            const ThrottlingSeverity severity = severityFor(zone, temp);
+            if (severity != ThrottlingSeverity::NONE || temp >= zone.lowest_hot - kWarmMarginC) {
+                warm = true;
             }
+            if (!initialized) {
+                last[i] = severity;
+                continue;
+            }
+            if (last[i] == severity) {
+                continue;
+            }
+            last[i] = severity;
+
+            const Temperature_2_0 temperature = toTemperature(zone, temp, severity);
             for (const auto& setting : callbacks) {
                 if (setting.is_filter_type && setting.type != temperature.type) {
                     continue;
@@ -512,11 +553,17 @@ void Thermal::pollCallbacks() {
                 setting.callback->notifyThrottling(temperature);
             }
         }
+        initialized = true;
+
+        std::unique_lock<std::mutex> lock(thermal_callback_mutex_);
+        thermal_callback_cv_.wait_for(
+                lock, std::chrono::seconds(warm ? kPollIntervalWarmSec : kPollIntervalCoolSec),
+                [this] { return callbacks_.empty(); });
     }
 }
 
-}  // namespace implementation
-}  // namespace V2_0
-}  // namespace thermal
-}  // namespace hardware
-}  // namespace android
+}
+}
+}
+}
+}

@@ -3,3 +3,4 @@ service vendor.thermal-hal-2-0-msm8909 /vendor/bin/hw/android.hardware.thermal@2
     class hal
     user system
     group system
+    writepid /dev/cpuset/system-background/tasks
