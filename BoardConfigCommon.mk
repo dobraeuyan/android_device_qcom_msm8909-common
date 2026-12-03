@@ -9,6 +9,7 @@ TARGET_CPU_ABI2 := armeabi
 TARGET_CPU_VARIANT := cortex-a7
 
 TARGET_USES_64_BIT_BINDER := true
+MALLOC_SVELTE := true
 
 BOARD_USES_ALSA_AUDIO := true
 USE_XML_AUDIO_POLICY_CONF := 1
@@ -40,8 +41,6 @@ OVERRIDE_RS_DRIVER := libRSDriver_adreno.so
 
 BOARD_HAVE_QCOM_FM := true
 TARGET_QCOM_NO_FM_FIRMWARE := true
-
-PRODUCT_GMS_CLIENTID_BASE := android-lenovo
 
 DEVICE_MANIFEST_FILE := $(PLATFORM_PATH)/manifest.xml
 DEVICE_MATRIX_FILE := $(PLATFORM_PATH)/compatibility_matrix.xml

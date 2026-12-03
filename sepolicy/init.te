@@ -5,6 +5,7 @@ allow init { persist_file firmware_file }:filesystem { getattr mount unmount rel
 allow init mnt_vendor_file:filesystem { getattr mount unmount relabelfrom };
 
 allow vendor_init tmpfs:dir create_dir_perms;
+allow vendor_init tmpfs:lnk_file { create getattr relabelfrom unlink };
 
 allow init tmpfs:dir mounton;
 allow vendor_init persist_file:dir { create_dir_perms mounton };
@@ -13,8 +14,10 @@ allow vendor_init persist_file:filesystem { getattr mount unmount relabelfrom };
 allow vendor_init persist_file:{ dir file lnk_file } { relabelfrom relabelto };
 
 allow vendor_init mnt_vendor_file:dir { create_dir_perms mounton };
+allow vendor_init mnt_vendor_file:file { getattr setattr };
 allow vendor_init mnt_vendor_file:filesystem { getattr mount unmount relabelfrom };
 allow vendor_init mnt_vendor_file:dir { relabelfrom relabelto };
+allow vendor_init mnt_vendor_file:lnk_file { create getattr relabelfrom relabelto unlink };
 
 typeattribute vendor_init data_between_core_and_vendor_violators;
 allow vendor_init { system_data_file media_rw_data_file }:dir setattr;

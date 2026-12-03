@@ -32,7 +32,9 @@ PRODUCT_DEXPREOPT_SPEED_APPS += \
     webview
 
 PRODUCT_PROPERTY_OVERRIDES += \
-    dalvik.vm.dex2oat-Xmx=256m
+    dalvik.vm.dex2oat-Xmx=256m \
+    ro.logd.size=64K \
+    ro.statsd.enable=false
 
 PRODUCT_PACKAGES += \
     InProcessNetworkStack \
@@ -59,7 +61,8 @@ PRODUCT_PACKAGES += \
     tinyplay
 
 PRODUCT_COPY_FILES += \
-    $(DEVICE_PATH)/configs/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml
+    $(DEVICE_PATH)/configs/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
+    $(DEVICE_PATH)/configs/audio_output_policy.conf:$(TARGET_COPY_OUT_VENDOR)/etc/audio_output_policy.conf
 
 PRODUCT_PACKAGES += \
     android.hardware.camera.provider@2.4-impl \
@@ -86,11 +89,6 @@ PRODUCT_PACKAGES += \
     libgenlock \
     libtinyxml
 
-PRODUCT_BUILD_PROP_OVERRIDES += \
-    PRIVATE_BUILD_DESC="hq_msm8909-user 8.1.0 OPM1.171019.026 56 release-keys"
-
-BUILD_FINGERPRINT := Lenovo/LenovoTB-X104F/X104F:8.1.0/OPM1.171019.026/053_221021_ROW:user/release-keys
-
 TARGET_HAS_FM_RADIO ?= true
 
 ifeq ($(TARGET_HAS_FM_RADIO),true)
@@ -98,6 +96,13 @@ PRODUCT_PACKAGES += \
     FMRadio \
     libfmjni \
     vendor.qti.hardware.fm@1.0
+endif
+
+TARGET_HAS_NFC ?= false
+
+ifneq ($(TARGET_HAS_NFC),true)
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/permissions/android.software.nfc.beam.unavailable.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.software.nfc.beam.unavailable.xml
 endif
 
 PRODUCT_PACKAGES += \
@@ -122,17 +127,18 @@ PRODUCT_PACKAGES += \
     lights.msm8909
 
 PRODUCT_PACKAGES += \
-    android.hardware.thermal@2.0-service.msm8909
+    android.hardware.thermal@2.0-service.msm8909 \
+    libthermalclient
 
 PRODUCT_PACKAGES += \
-    vendor.lineage.livedisplay@2.0-service-sysfs \
-    vendor.lineage.livedisplay@2.0-service-pa
+    vendor.lineage.livedisplay@2.0-service-msm8909
 
 PRODUCT_PACKAGES += \
     android.hardware.cas@1.0 \
+    android.hardware.cas@1.1-service-lazy \
     android.hardware.drm@1.0-impl \
-    android.hardware.drm@1.0-service \
-    android.hardware.drm@1.2-service.clearkey \
+    android.hardware.drm@1.0-service-lazy \
+    android.hardware.drm@1.2-service-lazy.clearkey \
     android.hardware.drm@1.2-service.widevine \
     android.hardware.media.omx@1.0-service \
     libwvbs \
@@ -156,9 +162,6 @@ PRODUCT_PACKAGES += \
     android.hardware.memtrack@1.0-impl \
     android.hardware.memtrack@1.0-service \
     memtrack.msm8909
-
-PRODUCT_PACKAGES += \
-    com.qualcomm.qti.wifidisplayhal@1.0-impl
 
 PRODUCT_PACKAGES += \
     android.hardware.power@1.0-impl \
@@ -193,9 +196,7 @@ PRODUCT_PACKAGES += \
     android.hardware.usb@1.0-service.basic
 
 PRODUCT_PACKAGES += \
-    android.hardware.vibrator@1.0-impl \
-    android.hardware.vibrator@1.0-service \
-    vibrator.default
+    android.hardware.vibrator@1.3-service.msm8909
 
 PRODUCT_PACKAGES += \
     android.hardware.wifi@1.0-service \

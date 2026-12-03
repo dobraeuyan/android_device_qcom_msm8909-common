@@ -1,7 +1,8 @@
 get_prop(location, wifi_prop)
 allow location self:capability net_admin;
 allow location self:socket create_socket_perms_no_ioctl;
-dontaudit location self:socket ioctl;
+allow location self:socket ioctl;
+allowxperm location self:socket ioctl msm_sock_ipc_ioctls;
 
 allow location location_data_file:sock_file { create setattr write unlink };
 

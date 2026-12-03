@@ -1,0 +1,1 @@
+dontaudit hal_keymaster_qti property_socket:sock_file write;

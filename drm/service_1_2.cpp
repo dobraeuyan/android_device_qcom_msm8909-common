@@ -21,11 +21,13 @@
 #include <android/hardware/drm/1.0/IDrmFactory.h>
 
 #include <android-base/logging.h>
+#include <hidl/HidlLazyUtils.h>
 #include <hidl/HidlTransportSupport.h>
 #include <utils/Errors.h>
 
 using ::android::OK;
 using ::android::sp;
+using ::android::hardware::LazyServiceRegistrar;
 using ::android::hardware::configureRpcThreadpool;
 using ::android::hardware::joinRpcThreadpool;
 
@@ -45,7 +47,8 @@ int main(int , char** ) {
 
     configureRpcThreadpool(8, true );
 
-    if (factory->registerAsService("widevine") != OK) {
+    LazyServiceRegistrar serviceRegistrar;
+    if (serviceRegistrar.registerService(factory, "widevine") != OK) {
         LOG(FATAL) << "Failed to register @1.2::IDrmFactory/widevine";
         return 1;
     }

@@ -14,10 +14,12 @@
  * limitations under the License.
  */
 
-#define LOG_TAG "vendor.lineage.livedisplay@2.0-service-pa"
+#define LOG_TAG "vendor.lineage.livedisplay@2.0-service-msm8909"
 
 #include <android-base/logging.h>
 #include <hidl/HidlTransportSupport.h>
+#include <livedisplay/sysfs/DisplayColorCalibration.h>
+#include <livedisplay/sysfs/SimpleMode.h>
 
 #include "PictureAdjustment.h"
 
@@ -28,26 +30,54 @@ using ::android::hardware::configureRpcThreadpool;
 using ::android::hardware::joinRpcThreadpool;
 
 using ::device::qcom::msm8909::livedisplay::PictureAdjustment;
+using ::vendor::lineage::livedisplay::V2_0::sysfs::DisplayColorCalibration;
+using ::vendor::lineage::livedisplay::V2_0::sysfs::ReadingEnhancement;
+
+static status_t registerServices() {
+    status_t status = OK;
+
+    if (DisplayColorCalibration::isSupported()) {
+        sp<DisplayColorCalibration> dcc = new DisplayColorCalibration();
+        status = dcc->registerAsService();
+        if (status != OK) {
+            LOG(ERROR) << "Could not register IDisplayColorCalibration (" << status << ")";
+            return status;
+        }
+    }
+
+    if (ReadingEnhancement::isSupported()) {
+        sp<ReadingEnhancement> re = new ReadingEnhancement();
+        status = re->registerAsService();
+        if (status != OK) {
+            LOG(ERROR) << "Could not register IReadingEnhancement (" << status << ")";
+            return status;
+        }
+    }
+
+    if (PictureAdjustment::isSupported()) {
+        sp<PictureAdjustment> pa = new PictureAdjustment();
+        status = pa->registerAsService();
+        if (status != OK) {
+            LOG(ERROR) << "Could not register IPictureAdjustment (" << status << ")";
+            return status;
+        }
+    }
+
+    return OK;
+}
 
 int main() {
-    LOG(DEBUG) << "LiveDisplay PictureAdjustment HAL service is starting.";
+    LOG(DEBUG) << "LiveDisplay HAL service is starting.";
 
-    if (!PictureAdjustment::isSupported()) {
-        LOG(WARNING) << "hsic node unavailable; registering crash-safe stub.";
+    configureRpcThreadpool(1, true);
+
+    if (registerServices() == OK) {
+        LOG(DEBUG) << "LiveDisplay HAL service is ready.";
+        joinRpcThreadpool();
+    } else {
+        LOG(ERROR) << "Could not register LiveDisplay HAL services.";
     }
 
-    configureRpcThreadpool(1, true );
-
-    sp<PictureAdjustment> pa = new PictureAdjustment();
-    status_t status = pa->registerAsService();
-    if (status != OK) {
-        LOG(ERROR) << "Could not register IPictureAdjustment (" << status << ")";
-        return 1;
-    }
-
-    LOG(DEBUG) << "LiveDisplay PictureAdjustment HAL service is ready.";
-    joinRpcThreadpool();
-
-    LOG(ERROR) << "LiveDisplay PictureAdjustment HAL service is shutting down.";
+    LOG(ERROR) << "LiveDisplay HAL service is shutting down.";
     return 1;
 }

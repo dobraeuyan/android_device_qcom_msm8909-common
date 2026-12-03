@@ -47,8 +47,8 @@ bool BluetoothAddress::string_to_bytes(const char* addr_str, uint8_t* addr) {
 
 static bool get_address_from_nv(uint8_t* addr) {
   static const char* const kNvPaths[] = {
-      "/mnt/per/bluetooth/.bt_nv.bin",
-      "/mnt/per/.bt_nv.bin",
+      "/mnt/vendor/persist/bluetooth/.bt_nv.bin",
+      "/mnt/vendor/persist/.bt_nv.bin",
   };
   int fd = -1;
   for (const char* path : kNvPaths) {
@@ -111,8 +111,8 @@ static bool get_soc_serial(uint32_t* serial_out) {
 
 static bool write_address_to_nv(const uint8_t* addr) {
   static const char* const kNvWritePaths[] = {
-      "/mnt/per/bluetooth/.bt_nv.bin",
-      "/mnt/per/.bt_nv.bin",
+      "/mnt/vendor/persist/bluetooth/.bt_nv.bin",
+      "/mnt/vendor/persist/.bt_nv.bin",
   };
   uint8_t nv[9];
   nv[0] = 0x01;

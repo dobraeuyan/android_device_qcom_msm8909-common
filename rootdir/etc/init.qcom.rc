@@ -35,6 +35,7 @@ on early-init
     chmod 0620 /dev/kmsg
     mkdir /mnt/vendor 0771 root system
     mkdir /mnt/vendor/fwmt 0771 system system
+    mkdir /mnt/vendor/persist 0771 root system
     mkdir /system 0777 root root
     symlink /data/tombstones /tombstones
     mount cgroup none /dev/memcg memory
@@ -57,14 +58,18 @@ on fs
     chmod 0660 /sys/power/wake_lock
     chmod 0660 /sys/power/wake_unlock
 
-    mkdir /mnt/per/data 0700 system system
-    restorecon_recursive /mnt/per
+    mkdir /mnt/vendor/persist/data 0700 system system
+    restorecon_recursive /mnt/vendor/persist
+    restorecon /mnt/vendor/persist/sensors
+    restorecon /mnt/vendor/persist/misc
 
 on fs && property:ro.vendor.vm_bms.enabled=1
     start vendor.vm_bms
 
 on init
-    mkdir /mnt/per 0771 root system
+    mkdir /mnt/vendor/persist 0771 root system
+    symlink /mnt/vendor/persist /mnt/per
+    restorecon /mnt/per
 
     write /sys/module/qpnp_rtc/parameters/poweron_alarm 1
 
@@ -134,12 +139,13 @@ on boot
     mkdir /dev/socket/qmux_gps 0770 gps gps
     chmod 2770 /dev/socket/qmux_gps
 
-    mkdir /mnt/per/drm 0770 system system
-    mkdir /mnt/per/bluetooth 0770 bluetooth bluetooth
-    mkdir /mnt/per/misc 0770 system system
-    mkdir /mnt/per/alarm 0770 system system
-    mkdir /mnt/per/time 0770 system system
-    mkdir /mnt/per/secnvm 0770 system system
+    mkdir /mnt/vendor/persist/drm 0770 system system
+    mkdir /mnt/vendor/persist/bluetooth 0770 bluetooth bluetooth
+    mkdir /mnt/vendor/persist/misc 0770 system system
+    mkdir /mnt/vendor/persist/alarm 0770 system system
+    mkdir /mnt/vendor/persist/time 0770 system system
+    restorecon_recursive /mnt/vendor/persist/time
+    mkdir /mnt/vendor/persist/secnvm 0770 system system
 
     mkdir /dev/socket/netmgr 0750 radio radio
 
@@ -167,7 +173,6 @@ on boot
     write /proc/sys/net/core/rmem_max  8388608
     write /proc/sys/net/core/wmem_max  8388608
     write /proc/sys/net/netfilter/nf_conntrack_tcp_be_liberal 1
-    write /proc/sys/kernel/printk "6 6 1 7"
 
     chown system system /sys/module/ccid_bridge/parameters/bulk_msg_timeout
 
@@ -226,7 +231,7 @@ on boot
     chmod 0666 /sys/class/bst/ACC/calibration
     chown root system /sys/devices/virtual/gesture_mode/tp_gesture_status/gesture
 
-    mkdir /mnt/per/display 0770 system graphics
+    mkdir /mnt/vendor/persist/display 0770 system graphics
 
     chmod 0664 /proc/smb358_otg_enable
     chown root system /proc/smb358_otg_enable
@@ -327,9 +332,9 @@ on post-fs-data
     chown radio radio /data/vendor/radio/db_check_done
     chmod 0660 /data/vendor/radio/db_check_done
 
-    chown root system /mnt/per
-    chmod 0771 /mnt/per
-    chown system system /mnt/per/WCNSS_qcom_wlan_nv.bin
+    chown root system /mnt/vendor/persist
+    chmod 0771 /mnt/vendor/persist
+    chown system system /mnt/vendor/persist/WCNSS_qcom_wlan_nv.bin
     chmod 0664 /sys/devices/platform/msm_sdcc.1/polling
     chmod 0664 /sys/devices/platform/msm_sdcc.2/polling
     chmod 0664 /sys/devices/platform/msm_sdcc.3/polling
@@ -338,72 +343,72 @@ on post-fs-data
     chown system system /sys/devices/platform/msm_sdcc.2/polling
     chown system system /sys/devices/platform/msm_sdcc.3/polling
     chown system system /sys/devices/platform/msm_sdcc.4/polling
-    mkdir /mnt/per/data/sfs 0700 system system
-    mkdir /mnt/per/data/tz 0700 system system
+    mkdir /mnt/vendor/persist/data/sfs 0700 system system
+    mkdir /mnt/vendor/persist/data/tz 0700 system system
 
-    mkdir /mnt/per/rfs 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs
-    chmod 0700 /mnt/per/rfs
-    mkdir /mnt/per/rfs/shared 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/shared
-    chmod 0700 /mnt/per/rfs/shared
-    chown 2903 2903 /mnt/per/rfs/shared/server_info.txt
-    chmod 0660 /mnt/per/rfs/shared/server_info.txt
+    mkdir /mnt/vendor/persist/rfs 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs
+    chmod 0700 /mnt/vendor/persist/rfs
+    mkdir /mnt/vendor/persist/rfs/shared 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/shared
+    chmod 0700 /mnt/vendor/persist/rfs/shared
+    chown 2903 2903 /mnt/vendor/persist/rfs/shared/server_info.txt
+    chmod 0660 /mnt/vendor/persist/rfs/shared/server_info.txt
 
-    mkdir /mnt/per/rfs/msm 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/msm
-    chmod 0700 /mnt/per/rfs/msm
-    mkdir /mnt/per/rfs/msm/mpss 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/msm/mpss
-    chmod 0700 /mnt/per/rfs/msm/mpss
-    chown 2903 2903 /mnt/per/rfs/msm/mpss/server_check.txt
-    chmod 0600 /mnt/per/rfs/msm/mpss/server_check.txt
-    mkdir /mnt/per/rfs/msm/adsp 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/msm/adsp
-    chmod 0700 /mnt/per/rfs/msm/adsp
-    mkdir /mnt/per/rfs/msm/slpi 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/msm/slpi
-    chmod 0700 /mnt/per/rfs/msm/slpi
+    mkdir /mnt/vendor/persist/rfs/msm 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/msm
+    chmod 0700 /mnt/vendor/persist/rfs/msm
+    mkdir /mnt/vendor/persist/rfs/msm/mpss 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/msm/mpss
+    chmod 0700 /mnt/vendor/persist/rfs/msm/mpss
+    chown 2903 2903 /mnt/vendor/persist/rfs/msm/mpss/server_check.txt
+    chmod 0600 /mnt/vendor/persist/rfs/msm/mpss/server_check.txt
+    mkdir /mnt/vendor/persist/rfs/msm/adsp 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/msm/adsp
+    chmod 0700 /mnt/vendor/persist/rfs/msm/adsp
+    mkdir /mnt/vendor/persist/rfs/msm/slpi 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/msm/slpi
+    chmod 0700 /mnt/vendor/persist/rfs/msm/slpi
 
-    mkdir /mnt/per/rfs/mdm 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/mdm
-    chmod 0700 /mnt/per/rfs/mdm
-    mkdir /mnt/per/rfs/mdm/mpss 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/mdm/mpss
-    chmod 0700 /mnt/per/rfs/mdm/mpss
-    chown 2903 2903 /mnt/per/rfs/mdm/mpss/server_check.txt
-    chmod 0600 /mnt/per/rfs/mdm/mpss/server_check.txt
-    mkdir /mnt/per/rfs/mdm/adsp 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/mdm/adsp
-    chmod 0700 /mnt/per/rfs/mdm/adsp
-    mkdir /mnt/per/rfs/mdm/slpi 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/mdm/slpi
-    chmod 0700 /mnt/per/rfs/mdm/slpi
-    mkdir /mnt/per/rfs/mdm/tn 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/mdm/tn
-    chmod 0700 /mnt/per/rfs/mdm/tn
-    mkdir /mnt/per/rfs/mdm/sparrow 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/mdm/sparrow
-    chmod 0700 /mnt/per/rfs/mdm/sparrow
+    mkdir /mnt/vendor/persist/rfs/mdm 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/mdm
+    chmod 0700 /mnt/vendor/persist/rfs/mdm
+    mkdir /mnt/vendor/persist/rfs/mdm/mpss 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/mdm/mpss
+    chmod 0700 /mnt/vendor/persist/rfs/mdm/mpss
+    chown 2903 2903 /mnt/vendor/persist/rfs/mdm/mpss/server_check.txt
+    chmod 0600 /mnt/vendor/persist/rfs/mdm/mpss/server_check.txt
+    mkdir /mnt/vendor/persist/rfs/mdm/adsp 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/mdm/adsp
+    chmod 0700 /mnt/vendor/persist/rfs/mdm/adsp
+    mkdir /mnt/vendor/persist/rfs/mdm/slpi 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/mdm/slpi
+    chmod 0700 /mnt/vendor/persist/rfs/mdm/slpi
+    mkdir /mnt/vendor/persist/rfs/mdm/tn 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/mdm/tn
+    chmod 0700 /mnt/vendor/persist/rfs/mdm/tn
+    mkdir /mnt/vendor/persist/rfs/mdm/sparrow 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/mdm/sparrow
+    chmod 0700 /mnt/vendor/persist/rfs/mdm/sparrow
 
-    mkdir /mnt/per/rfs/apq 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/apq
-    chmod 0700 /mnt/per/rfs/apq
-    mkdir /mnt/per/rfs/apq/gnss 0700 2903 2903
-    chown 2903 2903 /mnt/per/rfs/apq/gnss
-    chmod 0700 /mnt/per/rfs/apq/gnss
-    chown 2903 2903 /mnt/per/rfs/apq/gnss/server_check.txt
-    chmod 0600 /mnt/per/rfs/apq/gnss/server_check.txt
+    mkdir /mnt/vendor/persist/rfs/apq 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/apq
+    chmod 0700 /mnt/vendor/persist/rfs/apq
+    mkdir /mnt/vendor/persist/rfs/apq/gnss 0700 2903 2903
+    chown 2903 2903 /mnt/vendor/persist/rfs/apq/gnss
+    chmod 0700 /mnt/vendor/persist/rfs/apq/gnss
+    chown 2903 2903 /mnt/vendor/persist/rfs/apq/gnss/server_check.txt
+    chmod 0600 /mnt/vendor/persist/rfs/apq/gnss/server_check.txt
 
-    mkdir /mnt/per/hlos_rfs 0770 2903 2904
-    chown 2903 2904 /mnt/per/hlos_rfs
-    chmod 0770 /mnt/per/hlos_rfs
-    mkdir /mnt/per/hlos_rfs/shared 0770 2903 2904
-    chown 2903 2904 /mnt/per/hlos_rfs/shared
-    chmod 0770 /mnt/per/hlos_rfs/shared
+    mkdir /mnt/vendor/persist/hlos_rfs 0770 2903 2904
+    chown 2903 2904 /mnt/vendor/persist/hlos_rfs
+    chmod 0770 /mnt/vendor/persist/hlos_rfs
+    mkdir /mnt/vendor/persist/hlos_rfs/shared 0770 2903 2904
+    chown 2903 2904 /mnt/vendor/persist/hlos_rfs/shared
+    chmod 0770 /mnt/vendor/persist/hlos_rfs/shared
 
-    restorecon_recursive /mnt/per/rfs
-    restorecon_recursive /mnt/per/hlos_rfs
+    restorecon_recursive /mnt/vendor/persist/rfs
+    restorecon_recursive /mnt/vendor/persist/hlos_rfs
 
     mkdir /data/system 0775 system system
 
@@ -486,6 +491,7 @@ on property:sys.boot_completed=1
     chown media audio /sys/kernel/wdsp0/boot
     chown media audio /sys/kernel/wcd_cpe0/fw_name
     start vendor.qcom-post-boot
+    start vendor.sf-cpuset
     start loc_launcher
     start vendor.set-max-cached
 
@@ -548,15 +554,12 @@ on property:sys.runin.charger.control=1
 on property:sys.runin.charger.control=0
     write /sys/class/power_supply/battery/charging_enabled 1
 
-on property:init.svc.surfaceflinger=stopped
-    stop vendor.ppd
-
 on property:init.svc.surfaceflinger=running
-    start vendor.ppd
+    start vendor.sf-cpuset
 
 on property:init.svc.surfaceflinger=restarting
-    stop hwcomposer-2-1
-    start hwcomposer-2-1
+    stop vendor.hwcomposer-2-1
+    start vendor.hwcomposer-2-1
 
 on property:sys.shutdown.requested=*
     stop cnss-daemon
@@ -690,27 +693,26 @@ service vendor.qsee-kmload /vendor/bin/sh -c "until getprop sys.listeners.regist
     oneshot
     disabled
 
-service vendor.thermal-engine /vendor/bin/thermal-engine
-    class main
+service vendor.hwcomposer-2-1 /vendor/bin/hw/android.hardware.graphics.composer@2.1-service
+    class hal animation
+    user system
+    group graphics drmrpc
+    capabilities SYS_NICE
+    onrestart restart surfaceflinger
+    writepid /dev/cpuset/foreground/tasks
+    override
+
+service vendor.sf-cpuset /vendor/bin/init.qcom.post_boot.sh sf_cpuset
     user root
-    socket thermal-send-client stream 0666 system system
-    socket thermal-recv-client stream 0660 system system
-    socket thermal-recv-passive-client stream 0666 system system
-    socket thermal-send-rule stream 0660 system system
-    group root
+    group root system readproc
+    disabled
+    oneshot
 
 service vendor.wcnss-service /vendor/bin/wcnss_service
     class main
     user system
     group system wifi radio
     oneshot
-
-service vendor.ppd /vendor/bin/mm-pp-dpps
-    class late_start
-    disabled
-    user system
-    socket pps stream 0660 system system
-    group system graphics
 
 service vendor.set-max-cached /system/bin/sh -c "/system/bin/cmd device_config put activity_manager max_cached_processes 12"
     user root

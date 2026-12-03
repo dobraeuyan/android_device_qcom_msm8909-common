@@ -1,0 +1,14 @@
+allow {
+    hal_bluetooth_default
+    hal_drm_widevine
+    hal_graphics_composer_default
+    hal_sensors_default
+    init
+    location
+    qti_init_shell
+    rfs_access
+    tee
+    time_daemon
+    ueventd
+    wcnss_service
+} mnt_vendor_file:lnk_file r_file_perms;

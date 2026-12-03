@@ -13,15 +13,19 @@
 // limitations under the License.
 
 cc_binary {
-    name: "vendor.lineage.livedisplay@2.0-service-pa",
-    init_rc: ["vendor.lineage.livedisplay@2.0-service-pa.rc"],
+    name: "vendor.lineage.livedisplay@2.0-service-msm8909",
+    init_rc: ["vendor.lineage.livedisplay@2.0-service-msm8909.rc"],
     defaults: ["hidl_defaults"],
     relative_install_path: "hw",
     vendor: true,
     local_include_dirs: ["include"],
     srcs: [
+        ":vendor.lineage.livedisplay@2.0-sysfs-dcc",
         "PictureAdjustment.cpp",
         "service.cpp",
+    ],
+    header_libs: [
+        "vendor.lineage.livedisplay@2.0-sysfs-headers",
     ],
     shared_libs: [
         "libbase",

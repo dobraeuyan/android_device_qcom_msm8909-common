@@ -4,3 +4,5 @@ qc.izat.gtp.wifi.low_power    u:object_r:vendor_izat_prop:s0
 
 sys.listeners.registered    u:object_r:vendor_tee_listener_prop:s0
 sys.keymaster.loaded        u:object_r:vendor_tee_listener_prop:s0
+
+lockscreen.rot_override       u:object_r:exported_default_prop:s0

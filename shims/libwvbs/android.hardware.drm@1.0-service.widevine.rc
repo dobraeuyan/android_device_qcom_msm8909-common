@@ -1,8 +1,10 @@
 service vendor.drm-widevine-hal-1-0 /vendor/bin/hw/android.hardware.drm@1.0-service.widevine
+    interface android.hardware.drm@1.0::IDrmFactory widevine
+    interface android.hardware.drm@1.0::ICryptoFactory widevine
+    disabled
+    oneshot
     class hal
     user media
     group mediadrm drmrpc
     ioprio rt 4
     writepid /dev/cpuset/foreground/tasks
-    interface android.hardware.drm@1.0::IDrmFactory widevine
-    interface android.hardware.drm@1.0::ICryptoFactory widevine

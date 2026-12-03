@@ -8,5 +8,9 @@ set_prop(qti_init_shell, system_radio_prop)
 allow qti_init_shell proc_swaps:file r_file_perms;
 allow qti_init_shell proc_dirty:file { getattr w_file_perms };
 
-allow qti_init_shell cgroup:file getattr;
+allow qti_init_shell cgroup:file rw_file_perms;
+allow qti_init_shell surfaceflinger:dir r_dir_perms;
+allow qti_init_shell surfaceflinger:file r_file_perms;
+allow qti_init_shell surfaceflinger:process setsched;
+dontaudit qti_init_shell domain:dir { getattr open read search };
 dontaudit qti_init_shell self:capability { dac_override dac_read_search };

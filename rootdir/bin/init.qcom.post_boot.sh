@@ -7,6 +7,15 @@ write() {
     [ -e "$1" ] && echo "$2" > "$1"
 }
 
+if [ "$1" = "sf_cpuset" ]; then
+    sleep 1
+    while read p; do
+        read n 2>/dev/null < "/proc/$p/comm" || continue
+        [ "$n" = "surfaceflinger" ] && write /dev/cpuset/foreground/cgroup.procs "$p"
+    done < /dev/cpuset/system-background/cgroup.procs
+    exit 0
+fi
+
 set -- `grep MemTotal /proc/meminfo`
 mem_kb=$2
 

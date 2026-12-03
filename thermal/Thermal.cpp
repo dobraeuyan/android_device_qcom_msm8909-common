@@ -142,7 +142,7 @@ TemperatureType mapType(const std::string& name) {
         return TemperatureType::POWER_AMPLIFIER;
     }
     if (type.find("skin") != std::string::npos || type.find("xo-therm") != std::string::npos ||
-        type.find("pm8916") != std::string::npos) {
+        type.find("pm8916") != std::string::npos || type.find("pm8909") != std::string::npos) {
         return TemperatureType::SKIN;
     }
     return TemperatureType::UNKNOWN;
@@ -159,7 +159,7 @@ CoolingType mapCoolingType(const std::string& name) {
     if (type.find("cpu") != std::string::npos || type.find("processor") != std::string::npos) {
         return CoolingType::CPU;
     }
-    if (type.find("gpu") != std::string::npos) {
+    if (type.find("gpu") != std::string::npos || type.find("devfreq") != std::string::npos) {
         return CoolingType::GPU;
     }
     if (type.find("modem") != std::string::npos) {

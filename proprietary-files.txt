@@ -32,10 +32,7 @@ vendor/lib/soundfx/libqcreverb.so
 vendor/lib/soundfx/libqcvirt.so
 
 vendor/etc/a2dp_audio_policy_configuration.xml
-vendor/etc/audio/audio_policy_configuration.xml|b248ad8dee9583060a0cdddafb0618ae5ab4185d
-vendor/etc/audio_effects.conf
-vendor/etc/audio_policy.conf
-vendor/etc/audio_policy_configuration.xml|b6647268a84f484da7fda7ea618a7c4de576d3c6
+vendor/etc/audio/audio_policy_configuration.xml:vendor/etc/audio_policy_configuration.xml|b248ad8dee9583060a0cdddafb0618ae5ab4185d
 vendor/etc/audio_policy_volumes.xml
 vendor/etc/default_volume_tables.xml
 vendor/etc/r_submix_audio_policy_configuration.xml
@@ -132,19 +129,14 @@ vendor/lib/libsc-a3xx.so
 vendor/lib/libscalar.so
 vendor/lib/vendor.qti.hardware.qdutils_disp@1.0_vendor.so
 
-vendor/bin/hw/vendor.display.color@1.0-service
-vendor/bin/mm-pp-dpps
-vendor/lib/libdisp-aba.so
 vendor/lib/libmm-disp-apis.so
 vendor/lib/libmm-qdcm.so
 vendor/lib/libsdm-color.so
 vendor/lib/libsdm-diag.so
 vendor/lib/libsdm-disp-vndapis.so
 vendor/lib/libsdmextension.so
-vendor/lib/vendor.display.color@1.0_vendor.so
 vendor/lib/vendor.display.config@1.0_vendor.so
 vendor/lib/vendor.display.config@1.1_vendor.so
-vendor/lib/vendor.display.postproc@1.0_vendor.so
 
 vendor/lib/libevent_observer.so
 vendor/lib/libvideoutils.so
@@ -272,8 +264,6 @@ vendor/lib/libwqe.so
 vendor/lib/libmmi.so
 vendor/lib/libmmi_jni.so
 
-vendor/bin/hw/vendor.qti.hardware.perf@1.0-service
-vendor/etc/perf/perfboostsconfig.xml
 vendor/lib/hw/vendor.qti.hardware.iop@1.0-impl.so
 vendor/lib/libfeedbackhandler.so
 vendor/lib/libperfgluelayer.so
@@ -365,8 +355,6 @@ vendor/lib/sensor_calibrate.so
 vendor/lib/sensors.native.so
 vendor/lib/vendor.qti.hardware.sensorscalibrate@1.0.so
 
-vendor/bin/thermal-engine
-vendor/lib/libthermalclient.so
 vendor/lib/libthermalioctl.so
 
 vendor/bin/time_daemon
@@ -384,10 +372,8 @@ vendor/lib/vendor.qti.hardware.improvetouch.touchcompanion@1.0_vendor.so
 
 vendor/etc/init/android.hardware.gatekeeper@1.0-service-qti.rc|ac7ab6a8efe4b8cf121c280a3b7c6596516e5c55
 vendor/etc/init/android.hardware.keymaster@3.0-service-qti.rc|2eb3c8c74eb44558d399835a2d31753753793f66
-vendor/etc/init/vendor.display.color@1.0-service.rc
 vendor/etc/init/vendor.qti.esepowermanager@1.0-service.rc
 vendor/etc/init/vendor.qti.hardware.factory@1.0-service.rc
-vendor/etc/init/vendor.qti.hardware.perf@1.0-service.rc
 vendor/etc/init/vendor.qti.hardware.qteeconnector@1.0-service.rc
 
 vendor/lib/vendor.qti.voiceprint@1.0.so

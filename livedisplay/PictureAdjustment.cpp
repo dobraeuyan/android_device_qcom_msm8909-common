@@ -42,15 +42,19 @@ namespace {
 constexpr const char* kFileHsic = "/sys/class/graphics/fb0/hsic";
 
 constexpr float kUnity = 512.0f;
-constexpr float kSicMin = 0.0f;
-constexpr float kSicMax = 2.0f;
+constexpr float kSicMin = -1.0f;
+constexpr float kSicMax = 1.0f;
 constexpr float kHueMin = -180.0f;
 constexpr float kHueMax = 180.0f;
 
 int32_t sicToNode(float v) {
     if (v < kSicMin) v = kSicMin;
     if (v > kSicMax) v = kSicMax;
-    return static_cast<int32_t>(std::lround(v * kUnity));
+    return static_cast<int32_t>(std::lround((v + 1.0f) * kUnity));
+}
+
+float nodeToSic(float node) {
+    return (node / kUnity) - 1.0f;
 }
 }
 
@@ -80,8 +84,7 @@ Return<void> PictureAdjustment::getContrastRange(getContrastRange_cb _hidl_cb) {
 
 Return<void> PictureAdjustment::getSaturationThresholdRange(
         getSaturationThresholdRange_cb _hidl_cb) {
-
-    _hidl_cb(FloatRange{0.0f, 0.0f, 0.0f});
+    _hidl_cb(FloatRange{1.0f, 0.0f, 0.01f});
     return Void();
 }
 
@@ -93,9 +96,9 @@ Return<void> PictureAdjustment::getPictureAdjustment(getPictureAdjustment_cb _hi
         std::vector<std::string> values = Split(Trim(tmp), " ");
         if (values.size() == 4) {
             hsic.hue = std::stof(values[0]);
-            hsic.saturation = std::stof(values[1]) / kUnity;
-            hsic.intensity = std::stof(values[2]) / kUnity;
-            hsic.contrast = std::stof(values[3]) / kUnity;
+            hsic.saturation = nodeToSic(std::stof(values[1]));
+            hsic.intensity = nodeToSic(std::stof(values[2]));
+            hsic.contrast = nodeToSic(std::stof(values[3]));
         }
     }
 
@@ -105,8 +108,7 @@ Return<void> PictureAdjustment::getPictureAdjustment(getPictureAdjustment_cb _hi
 
 Return<void> PictureAdjustment::getDefaultPictureAdjustment(
         getDefaultPictureAdjustment_cb _hidl_cb) {
-
-    _hidl_cb(HSIC{0.0f, 1.0f, 1.0f, 1.0f, 0.0f});
+    _hidl_cb(HSIC{0.0f, 0.0f, 0.0f, 0.0f, 0.0f});
     return Void();
 }
 
