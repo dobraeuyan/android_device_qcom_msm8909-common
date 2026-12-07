@@ -18,11 +18,11 @@ drm.service.enabled=true
 ro.frp.pst=/dev/block/by-name/config
 
 ro.config.low_ram=false
-ro.lmk.medium=700
-ro.lmk.critical=100
+ro.lmk.medium=800
+ro.lmk.critical=250
 ro.lmk.critical_upgrade=true
 ro.lmk.upgrade_pressure=45
-ro.lmk.downgrade_pressure=85
+ro.lmk.downgrade_pressure=65
 ro.lmk.swap_free_low_percentage=15
 ro.lmk.kill_timeout_ms=100
 ro.lmk.kill_heaviest_task=true

@@ -20,11 +20,11 @@ set -- `grep MemTotal /proc/meminfo`
 mem_kb=$2
 
 if [ "$mem_kb" -le 1310720 ]; then
-    zram_pct=60 swappiness=80
+    zram_pct=75 zram_limit_pct=32 swappiness=80
 elif [ "$mem_kb" -le 1835008 ]; then
-    zram_pct=45 swappiness=80
+    zram_pct=45 zram_limit_pct=28 swappiness=80
 else
-    zram_pct=35 swappiness=80
+    zram_pct=35 zram_limit_pct=28 swappiness=80
 fi
 
 write /proc/sys/kernel/sched_window_stats_policy 3
@@ -120,7 +120,7 @@ if [ "$(grep -c zram /proc/swaps)" -eq 0 ]; then
     swapon /dev/block/zram0 -p 32758
 fi
 
-write /sys/block/zram0/mem_limit "$((mem_kb * 28 / 100 * 1024))"
+write /sys/block/zram0/mem_limit "$((mem_kb * zram_limit_pct / 100 * 1024))"
 
 write /proc/sys/vm/swappiness $swappiness
 write /proc/sys/vm/watermark_scale_factor 50
