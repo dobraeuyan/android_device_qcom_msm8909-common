@@ -41,10 +41,6 @@ PRODUCT_PACKAGES += \
     RemovePackages
 
 PRODUCT_PACKAGES += \
-    vendor.qti.hardware.alarm@1.0-impl \
-    vendor.qti.hardware.alarm@1.0-service
-
-PRODUCT_PACKAGES += \
     android.hardware.audio@2.0-service \
     android.hardware.audio@4.0-impl \
     android.hardware.audio.effect@4.0-impl \
@@ -86,7 +82,6 @@ PRODUCT_PACKAGES += \
     android.hardware.renderscript@1.0-impl \
     gralloc.msm8909 \
     hwcomposer.msm8909 \
-    libgenlock \
     libtinyxml
 
 TARGET_HAS_FM_RADIO ?= true
@@ -94,8 +89,7 @@ TARGET_HAS_FM_RADIO ?= true
 ifeq ($(TARGET_HAS_FM_RADIO),true)
 PRODUCT_PACKAGES += \
     FMRadio \
-    libfmjni \
-    vendor.qti.hardware.fm@1.0
+    libfmjni
 endif
 
 TARGET_HAS_NFC ?= false
@@ -106,14 +100,14 @@ PRODUCT_COPY_FILES += \
 endif
 
 PRODUCT_PACKAGES += \
-    android.hardware.gatekeeper@1.0-service
-
-PRODUCT_PACKAGES += \
     android.hardware.gnss@1.0-service \
     libizatapi_shim \
     libperipheral_client \
     libslim_shim \
     libwpa_client
+
+PRODUCT_COPY_FILES += \
+    $(DEVICE_PATH)/gps/izat-wifi.conf:$(TARGET_COPY_OUT_VENDOR)/etc/izat.conf
 
 PRODUCT_PACKAGES += \
     android.hardware.health@2.0-service \
@@ -169,7 +163,6 @@ PRODUCT_PACKAGES += \
     power.qcom
 
 PRODUCT_PACKAGES += \
-    init.bt_bdaddr.sh \
     init.msm.usb.configfs.rc \
     init.qcom.post_boot.sh \
     init.qcom.rc \
@@ -187,6 +180,7 @@ $(call inherit-product-if-exists, build/make/target/product/product_launched_wit
 PRODUCT_PACKAGES += \
     timekeep \
     TimeKeep
+
 
 PRODUCT_PACKAGES += \
     vendor.lineage.trust@1.0-service
